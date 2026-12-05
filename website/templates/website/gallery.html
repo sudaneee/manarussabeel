@@ -1,0 +1,38 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}Gallery — {{ school.name }}{% endblock %}
+{% block page_content %}
+<section class="page-header">
+  <div class="container"><h1>Gallery</h1><p>Photos and video from {{ school.name }}: our students, our huffaz and our gatherings.</p>
+  <div class="breadcrumbs"><a href="{% url 'website:home' %}">Home</a><span class="sep">/</span><span>Gallery</span></div></div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Video</span><h2>Watch: {{ school.name }}</h2></div>
+    <div class="video-frame" style="max-width:900px;margin:0 auto;">
+      <video controls preload="none" playsinline poster="{% static 'images/brand/logo-card.jpg' %}">
+        <source src="{% static 'video/manarus-sabeel.mp4' %}" type="video/mp4">
+        Your browser cannot play this video.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Photos</span><h2>Moments at {{ school.name }}</h2><p>Tap a photo to view it larger.</p></div>
+    <div class="photo-grid" data-lightbox>
+      {% for path, caption in photos %}
+      <figure class="photo-tile" style="margin:0;"><img src="{% static path %}" alt="{{ caption }}" loading="lazy"><figcaption class="label">{{ caption }}</figcaption></figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-sm"><div class="container"><div class="cta-band">
+  <div><h2>Become Part of Our Story</h2><p>Admission for the {{ school.current_session }} session is open in all five Tahfeez sections.</p></div>
+  <a href="{% url 'admissions:apply' %}" class="btn btn-primary btn-lg">Apply Now</a>
+</div></div></section>
+{% include "partials/lightbox.html" %}
+{% endblock %}

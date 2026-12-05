@@ -1,0 +1,48 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}Student Life — {{ school.name }}{% endblock %}
+{% block page_content %}
+<section class="page-header">
+  <div class="container"><h1>Student Life</h1><p>A calm, safe environment built around the Qur'an, plus the activities that shape our students' character.</p>
+  <div class="breadcrumbs"><a href="{% url 'website:home' %}">Home</a><span class="sep">/</span><span>Student Life</span></div></div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Our Environment</span><h2>Built for Memorization</h2></div>
+    <div class="facility-grid">
+      {% for card in facility_cards %}
+      <div class="facility-card"><div class="facility-img"><i class="{{ card.icon }}"></i></div><div class="body"><h4>{{ card.title }}</h4><p>{{ card.description }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-50);">
+  <div class="container grid-2" style="align-items:center;">
+    <div class="framed-photo"><img src="{% static 'images/gallery/gathering.jpg' %}" alt="Scholars addressing students and parents at a school gathering" style="max-height:420px;object-fit:cover;"></div>
+    <div>
+      <span class="eyebrow">Beyond the Halaqah</span>
+      <h2>Activities &amp; Gatherings</h2>
+      <p class="text-muted">Our students take part in regular lectures, recitation competitions and graduation (Khatm) ceremonies alongside their parents and teachers.</p>
+      <a href="{% url 'website:gallery' %}" class="btn btn-secondary">View the Gallery <i class="fa-solid fa-images"></i></a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Enrichment</span><h2>What Our Students Do</h2></div>
+    <div class="activity-grid">
+      {% for card in activity_cards %}
+      <div class="facility-card"><div class="facility-img"><i class="{{ card.icon }}"></i></div><div class="body"><h4>{{ card.title }}</h4><p>{{ card.description }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-sm"><div class="container"><div class="cta-band">
+  <div><h2>Come and Visit Us</h2><p>{{ school.address }}. Or begin your application online today.</p></div>
+  <a href="{% url 'admissions:apply' %}" class="btn btn-primary btn-lg">Apply Now</a>
+</div></div></section>
+{% endblock %}

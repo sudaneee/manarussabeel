@@ -1,0 +1,23 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Hifz Progress — {{ school.name }}{% endblock %}
+{% block dash_title %}Hifz Progress{% endblock %}
+{% block dash_content %}
+{% if children %}
+<div class="grid-2">
+  {% for c in children %}
+  <a href="{% url 'tahfiz:student' c.student.pk %}" class="card card-body" style="display:block;">
+    <div class="flex gap-16" style="align-items:center;">
+      <div class="hifz-ring" style="--p: {{ c.summary.percent }};"><div class="inner"><strong>{{ c.summary.completed_count }}</strong><span>of 30</span></div></div>
+      <div>
+        <h4 class="mb-4">{{ c.student.full_name }}</h4>
+        <p class="text-muted text-sm mb-4">{{ c.student.class_label }}</p>
+        {% if c.summary.last_sabaq %}<p class="text-sm mb-0">Current lesson: {{ c.summary.last_sabaq.passage }}</p>{% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-book-quran"></i><h4>No student linked</h4><p>No student is linked to your account yet. Please contact the school office.</p></div>
+{% endif %}
+{% endblock %}

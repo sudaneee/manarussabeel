@@ -1,0 +1,177 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{{ school.name }} — {{ school.tagline }}{% endblock %}
+
+{% block page_content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <div class="hero-badge"><i class="fa-solid fa-star"></i> {{ school.current_session }} Admission Now Open</div>
+      <div class="arabic-title arabic" lang="ar">{{ school.arabic_name }}</div>
+      <h1>Welcome to <span>{{ school.name }}</span></h1>
+      <div class="tagline">School for Memorization of the Glorious Qur'an</div>
+      <p class="arabic-motto arabic" lang="ar">{{ school.arabic_slogan }}</p>
+      <p class="slogan">{{ school.slogan }}. Qur'an memorization with sound Tajweed, understanding and good character, for children, youth and women in Suleja, Niger State.</p>
+      <div class="hero-cta">
+        <a href="{% url 'admissions:apply' %}" class="btn btn-primary btn-lg">Apply Now <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="#watch" class="btn btn-outline btn-lg"><i class="fa-solid fa-circle-play"></i> Watch Our Video</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>5</strong><span>Tahfeez Sections</span></div>
+        <div><strong>30</strong><span>Ajzaa' of the Qur'an</span></div>
+        <div><strong>1–4</strong><span>Years to Complete</span></div>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="{% static 'images/gallery/students-and-teachers.jpg' %}" alt="Manarus Sabeel students with their teachers">
+      <div class="seal"><img src="{% static 'images/brand/logo.png' %}" alt=""></div>
+      <div class="caption"><strong>Our Students &amp; Teachers</strong>Boys and girls of the Children Tahfeez Section with their teachers.</div>
+    </div>
+  </div>
+</section>
+
+<section class="ayah-band">
+  <div class="container">
+    <div class="arabic" lang="ar">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
+    <p>“The best of you are those who learn the Qur'an and teach it.” (Sahih al-Bukhari)</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="section-title">
+      <span class="eyebrow">{{ welcome.eyebrow }}</span>
+      <h2>{{ welcome.heading }}</h2>
+      {% for p in welcome.paragraphs %}<p>{{ p }}</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Our Programmes</span><h2>Five Tahfeez Sections, One Goal</h2><p>Whatever your age or schedule, there is a path to memorizing the Book of Allah.</p></div>
+    <div class="level-grid">
+      {% for card in levels %}
+      <div class="level-card"><div class="level-top"><i class="{{ card.icon }}"></i></div><div class="level-body"><h4>{{ card.title }}</h4><p>{{ card.description }}</p></div></div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-32"><a href="{% url 'website:academics' %}" class="btn btn-navy">See Programme Details <i class="fa-solid fa-arrow-right"></i></a></div>
+  </div>
+</section>
+
+<section class="section" id="watch">
+  <div class="container video-feature">
+    <div class="video-frame">
+      <video controls preload="none" playsinline poster="{% static 'images/brand/logo-card.jpg' %}">
+        <source src="{% static 'video/manarus-sabeel.mp4' %}" type="video/mp4">
+        Your browser cannot play this video.
+      </video>
+    </div>
+    <div>
+      <span class="eyebrow">Watch</span>
+      <h2>A Look Inside {{ school.name }}</h2>
+      <p class="text-muted">See our students, our halaqat and the daily life of the school in this short video.</p>
+      <a href="{% url 'website:gallery' %}" class="btn btn-secondary">Open the Gallery <i class="fa-solid fa-images"></i></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Why Choose Us</span><h2>Memorization, Understanding &amp; Character</h2><p>Everything we do follows our motto: read, reflect, act, then invite others.</p></div>
+    <div class="feature-grid">
+      {% for card in why_choose_us %}
+      <div class="feature-card"><div class="feature-icon"><i class="{{ card.icon }}"></i></div><h4>{{ card.title }}</h4><p>{{ card.description }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Our Students</span><h2>Life at {{ school.name }}</h2></div>
+    <div class="photo-grid" data-lightbox>
+      <figure class="photo-tile" style="margin:0;"><img src="{% static 'images/gallery/students.jpg' %}" alt="Children Tahfeez Section students in uniform" loading="lazy"><figcaption class="label">Children Tahfeez Section</figcaption></figure>
+      <figure class="photo-tile" style="margin:0;"><img src="{% static 'images/gallery/graduates.jpg' %}" alt="Huffaz who completed their memorization" loading="lazy" style="object-position:center 20%;"><figcaption class="label">Our Huffaz</figcaption></figure>
+      <figure class="photo-tile" style="margin:0;"><img src="{% static 'images/gallery/gathering.jpg' %}" alt="A gathering with scholars, parents and students" loading="lazy"><figcaption class="label">Gatherings &amp; Lectures</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <span class="eyebrow">{{ moral.eyebrow }}</span>
+        <h2>{{ moral.heading }}</h2>
+        {% for p in moral.paragraphs %}<p class="text-muted">{{ p }}</p>{% endfor %}
+      </div>
+      <div class="grid-2">
+        {% for card in character_cards %}
+        <div class="feature-card"><div class="feature-icon"><i class="{{ card.icon }}"></i></div><h4>{{ card.title }}</h4><p>{{ card.description }}</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">{{ parent_portal.eyebrow }}</span><h2>{{ parent_portal.heading }}</h2>{% for p in parent_portal.paragraphs %}<p>{{ p }}</p>{% endfor %}</div>
+    <div class="text-center"><a href="{% url 'accounts:login' %}" class="btn btn-navy btn-lg">Visit Portal <i class="fa-solid fa-arrow-right"></i></a></div>
+  </div>
+</section>
+
+{% if announcements or events %}
+<section class="section" style="background:var(--gray-50);">
+  <div class="container grid-2">
+    <div>
+      <div class="section-title left"><span class="eyebrow">Announcements</span><h2>Latest from the school</h2></div>
+      {% for a in announcements %}
+      <div class="card card-body mb-16">
+        <span class="badge badge-purple">{{ a.get_audience_display }}</span>
+        <h4 class="mt-8">{{ a.title }}</h4>
+        <p class="text-muted text-sm">{{ a.content }}</p>
+        <span class="text-muted text-sm">{{ a.created_at|date:"d M Y" }}</span>
+      </div>
+      {% empty %}<p class="text-muted">No announcements yet.</p>{% endfor %}
+    </div>
+    <div>
+      <div class="section-title left"><span class="eyebrow">Upcoming</span><h2>Events</h2></div>
+      {% for e in events %}
+      <div class="card card-body mb-16">
+        <span class="badge badge-gold">{{ e.get_category_display }}</span>
+        <h4 class="mt-8">{{ e.title }}</h4>
+        <p class="text-muted text-sm">{{ e.description }}</p>
+        <span class="text-muted text-sm">{{ e.date|date:"d M Y" }}</span>
+      </div>
+      {% empty %}<p class="text-muted">No upcoming events yet.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section-sm">
+  <div class="container">
+    <div class="cta-band">
+      <div><h2>Admission is Now Open for {{ school.current_session }}</h2><p>Enrol your child, or yourself, in one of our five Tahfeez sections today.</p></div>
+      <div class="flex gap-12 flex-wrap"><a href="{% url 'admissions:apply' %}" class="btn btn-primary btn-lg">Apply Now</a><a href="{% url 'admissions:track' %}" class="btn btn-outline btn-lg">Track Application</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--gray-50);">
+  <div class="container">
+    <div class="section-title"><span class="eyebrow">Get In Touch</span><h2>Visit or Contact Us</h2></div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-info-item"><div class="icon"><i class="fa-solid fa-location-dot"></i></div><div><h4>Our Address</h4><p>{{ school.address }}</p></div></div>
+        <div class="contact-info-item"><div class="icon"><i class="fa-solid fa-phone"></i></div><div><h4>Call Us</h4><p>{{ school.phone_numbers }}</p></div></div>
+        {% if school.email %}<div class="contact-info-item"><div class="icon"><i class="fa-solid fa-envelope"></i></div><div><h4>Email Us</h4><p>{{ school.email }}</p></div></div>{% endif %}
+      </div>
+      <div class="map-placeholder"><i class="fa-solid fa-map-location-dot" style="font-size:1.8rem;"></i><span>{{ school.address }}</span></div>
+    </div>
+  </div>
+</section>
+{% include "partials/lightbox.html" %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Hifz Tracker — {{ school.name }}{% endblock %}
+{% block dash_title %}Hifz Tracker{% endblock %}
+{% block dash_subtitle %}<div class="sub text-sm text-muted">Record each student's recitation for the day: new lesson, recent revision or old revision.</div>{% endblock %}
+
+{% block dash_content %}
+<div class="card"><div class="card-body">
+  <form method="get" class="filters-bar">
+    <select name="section_id" onchange="this.form.submit()" aria-label="Halaqah">
+      {% for s in sections %}<option value="{{ s.pk }}" {% if section and s.pk == section.pk %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ date }}" onchange="this.form.submit()" aria-label="Date">
+  </form>
+
+  {% if section %}
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Student</th><th>Ajzaa' completed</th><th>Last new lesson</th><th>Recited on {{ date }}</th><th></th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="hifz-row">
+        <td><a href="{% url 'tahfiz:student' row.student.pk %}"><strong>{{ row.student.full_name }}</strong></a><div class="text-muted text-sm">{{ row.student.admission_number }}</div></td>
+        <td style="min-width:150px;">
+          <div class="flex-between text-sm"><span><strong>{{ row.summary.completed_count }}</strong>/30</span><span class="text-muted">{{ row.summary.percent }}%</span></div>
+          <div class="progress-track"><div class="progress-fill gold" style="width:{{ row.summary.percent }}%;"></div></div>
+        </td>
+        <td class="text-sm">{% if row.summary.last_sabaq %}{{ row.summary.last_sabaq.passage }}<div class="text-muted">{{ row.summary.last_sabaq.date|date:"d M" }}</div>{% else %}<span class="text-muted">None yet</span>{% endif %}</td>
+        <td>{% for r in row.today %}<span class="today-chip" title="{{ r.get_rating_display }}"><i class="fa-solid fa-check"></i>{{ r.get_kind_display|truncatewords:2 }}: {{ r.passage }}</span>{% empty %}<span class="text-muted text-sm">Nothing yet</span>{% endfor %}</td>
+        <td style="min-width:110px;">
+          <details {% if row.open %}open{% endif %}>
+            <summary class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Record</summary>
+          </details>
+        </td>
+      </tr>
+      <tr class="hifz-form-row" data-for="{{ row.student.pk }}" {% if not row.open %}hidden{% endif %}>
+        <td colspan="5">
+          <form method="post" class="hifz-form">
+            {% csrf_token %}
+            <input type="hidden" name="section_id" value="{{ section.pk }}">
+            <input type="hidden" name="student_id" value="{{ row.student.pk }}">
+            {% include "tahfiz/_record_form_fields.html" with form=row.form %}
+            <div class="full flex gap-8"><button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save for {{ row.student.first_name }}</button></div>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-muted">No active students in this halaqah.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-people-roof"></i><h4>No halaqah assigned</h4><p>You are not assigned to any class section yet. Ask an administrator to assign you.</p></div>
+  {% endif %}
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // "Record" opens that student's form row underneath it.
+  document.querySelectorAll('.hifz-row details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const row = d.closest('tr').nextElementSibling;
+      if (row) row.hidden = !d.open;
+    });
+  });
+</script>
+{% endblock %}

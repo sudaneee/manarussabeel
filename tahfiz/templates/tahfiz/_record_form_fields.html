@@ -1,0 +1,10 @@
+{# Fields of a HifzRecordForm laid out in the compact .hifz-form grid. #}
+<div><label for="{{ form.kind.id_for_label }}">Type</label>{{ form.kind }}{{ form.kind.errors }}</div>
+<div><label for="{{ form.date.id_for_label }}">Date</label>{{ form.date }}{{ form.date.errors }}</div>
+<div style="grid-column: span 2;"><label for="{{ form.surah.id_for_label }}">Surah</label>{{ form.surah }}{{ form.surah.errors }}</div>
+<div><label for="{{ form.from_ayah.id_for_label }}">From ayah</label>{{ form.from_ayah }}{{ form.from_ayah.errors }}</div>
+<div><label for="{{ form.to_ayah.id_for_label }}">To ayah</label>{{ form.to_ayah }}{{ form.to_ayah.errors }}</div>
+<div><label for="{{ form.rating.id_for_label }}">Rating</label>{{ form.rating }}{{ form.rating.errors }}</div>
+<div><label for="{{ form.mistakes.id_for_label }}">Mistakes</label>{{ form.mistakes }}{{ form.mistakes.errors }}</div>
+<div class="full"><label for="{{ form.notes.id_for_label }}">Note</label>{{ form.notes }}{{ form.notes.errors }}</div>
+{% if form.non_field_errors %}<div class="full">{{ form.non_field_errors }}</div>{% endif %}

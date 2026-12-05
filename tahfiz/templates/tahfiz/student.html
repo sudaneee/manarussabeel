@@ -1,0 +1,88 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Hifz Progress: {{ student.full_name }} — {{ school.name }}{% endblock %}
+{% block dash_title %}Hifz Progress{% endblock %}
+{% block dash_subtitle %}<div class="sub text-sm text-muted">{{ student.full_name }} &middot; {{ student.class_label }} &middot; {{ student.admission_number }}</div>{% endblock %}
+
+{% block dash_content %}
+<div class="grid-2 mb-24" style="align-items:stretch;">
+  <div class="card card-body">
+    <div class="flex gap-16" style="align-items:center;">
+      <div class="hifz-ring" style="--p: {{ summary.percent }};"><div class="inner"><strong>{{ summary.completed_count }}</strong><span>of 30 ajzaa'</span></div></div>
+      <div>
+        <h3 class="mb-4">{{ student.full_name }}</h3>
+        <p class="text-muted text-sm mb-8">{{ summary.percent }}% of the Qur'an memorized and tested</p>
+        {% if summary.last_sabaq %}
+        <p class="text-sm mb-0"><strong>Current new lesson:</strong> {{ summary.last_sabaq.passage }} <span class="arabic" lang="ar">({{ summary.last_sabaq.surah_arabic }})</span>, Juz' {{ summary.last_sabaq.juz }}</p>
+        <p class="text-muted text-sm mb-0">Last recorded {{ summary.last_sabaq.date|date:"l, d M Y" }}</p>
+        {% else %}<p class="text-muted text-sm mb-0">No new lessons recorded yet.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="card card-body">
+    <h4 class="mb-8">Ajzaa' Completed</h4>
+    <div class="juz-grid">
+      {% for c in summary.juz_grid %}<div class="juz-cell{% if c.done %} done{% endif %}" title="Juz' {{ c.n }}{% if c.done %}: completed{% endif %}">{{ c.n }}</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if can_edit %}
+<div class="grid-2 mb-24" style="align-items:start;">
+  <div class="card"><div class="card-header"><h3><i class="fa-solid fa-plus"></i> Record a Recitation</h3></div><div class="card-body">
+    <form method="post" class="hifz-form" style="margin-top:0;">
+      {% csrf_token %}
+      {% include "tahfiz/_record_form_fields.html" with form=record_form %}
+      <div class="full"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save</button></div>
+    </form>
+  </div></div>
+  <div class="card"><div class="card-header"><h3><i class="fa-solid fa-award"></i> Mark a Juz' Complete</h3></div><div class="card-body">
+    {% if juz_form.fields.juz.choices %}
+    <form method="post" action="{% url 'tahfiz:mark_juz' student.pk %}" class="hifz-form" style="margin-top:0;">
+      {% csrf_token %}
+      <div><label for="{{ juz_form.juz.id_for_label }}">Juz'</label>{{ juz_form.juz }}</div>
+      <div><label for="{{ juz_form.date_completed.id_for_label }}">Date</label>{{ juz_form.date_completed }}</div>
+      <div style="grid-column: span 2;"><label for="{{ juz_form.score.id_for_label }}">Test score</label>{{ juz_form.score }}</div>
+      <div class="full"><label for="{{ juz_form.notes.id_for_label }}">Note</label>{{ juz_form.notes }}</div>
+      <div class="full"><button type="submit" class="btn btn-secondary"><i class="fa-solid fa-check"></i> Mark Complete</button></div>
+    </form>
+    {% else %}<p class="text-muted mb-0">All 30 ajzaa' are complete. Masha'Allah!</p>{% endif %}
+    {% if completions %}
+    <div class="table-wrap mt-16"><table class="data-table">
+      <thead><tr><th>Juz'</th><th>Date</th><th>Score</th><th></th></tr></thead>
+      <tbody>{% for c in completions %}
+        <tr><td>{{ c.juz }}</td><td>{{ c.date_completed|date:"d M Y" }}</td><td>{{ c.score|default:"—" }}</td>
+        <td><form method="post" action="{% url 'tahfiz:remove_juz' student.pk c.pk %}" onsubmit="return confirm('Remove Juz\' {{ c.juz }} from the completed list?');">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="Remove"><i class="fa-solid fa-xmark"></i></button></form></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+  </div></div>
+</div>
+{% endif %}
+
+<div class="card"><div class="card-header flex-between flex-wrap" style="gap:10px;"><h3>Recitation History</h3>
+  <form method="get" class="filters-bar" style="margin:0;">
+    <select name="kind" onchange="this.form.submit()" aria-label="Type">
+      <option value="">All types</option>
+      {% for value, label in kinds %}<option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+</div><div class="card-body">
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Date</th><th>Type</th><th>Passage</th><th>Juz'</th><th>Ayat</th><th>Rating</th><th>Mistakes</th><th>Note</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.date|date:"d M Y" }}</td><td>{{ r.get_kind_display }}</td>
+        <td>{{ r.passage }} <span class="arabic text-muted" lang="ar">{{ r.surah_arabic }}</span></td>
+        <td>{{ r.juz }}</td><td>{{ r.ayat }}</td>
+        <td><span class="badge {{ r.rating_badge }}">{{ r.get_rating_display }}</span></td>
+        <td>{{ r.mistakes }}</td><td class="text-sm text-muted">{{ r.notes }}</td>
+        {% if can_edit %}<td><form method="post" action="{% url 'tahfiz:delete_record' r.pk %}" onsubmit="return confirm('Delete this record?');">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ghost btn-sm" title="Delete"><i class="fa-solid fa-trash"></i></button></form></td>{% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="9" class="text-muted">No recitations recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  <img src="" alt="">
+  <div class="lb-caption"></div>
+</div>
+<script>
+(function () {
+  const lb = document.getElementById('lightbox');
+  if (!lb) return;
+  const img = lb.querySelector('img'), cap = lb.querySelector('.lb-caption');
+  document.querySelectorAll('[data-lightbox] .photo-tile img').forEach(el => {
+    el.addEventListener('click', () => {
+      img.src = el.src; img.alt = el.alt; cap.textContent = el.alt;
+      lb.classList.add('open');
+    });
+  });
+  const close = () => { lb.classList.remove('open'); img.src = ''; };
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-close')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
